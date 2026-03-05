@@ -1,57 +1,63 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useActionState, useEffect, useMemo, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import type React from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { submitContact } from "@/app/contact/actions"
-import { useFormStatus } from "react-dom"
+} from "@/components/ui/select";
+import { submitContact } from "@/app/contact/actions";
+import { useFormStatus } from "react-dom";
+import { Trash2 } from "lucide-react";
 
 type ActionState = {
-  status: "idle" | "success" | "error"
-  message?: string
-  errors?: Record<string, string>
-}
+  status: "idle" | "success" | "error";
+  message?: string;
+  errors?: Record<string, string>;
+};
 
-function SubmitButton() {
-  const { pending } = useFormStatus()
+function SubmitButton({ isFormValid }: { isFormValid: boolean }) {
+  const { pending } = useFormStatus();
   return (
     <Button
       type="submit"
-      disabled={pending}
-      className="w-full bg-[#4e3155] hover:bg-[#4e3155]/80 text-white rounded-lg py-6 text-base font-medium disabled:opacity-70"
+      disabled={pending || !isFormValid}
+      className="w-full bg-[#4e3155] hover:bg-[#4e3155]/80 text-white rounded-lg py-6 text-base font-medium disabled:opacity-70 cursor-pointer"
     >
       {pending ? "Enviando…" : "Enviar"}
     </Button>
-  )
+  );
 }
 
 function Dropzone({ name, error }: { name: string; error?: string }) {
-  const inputRef = useRef<HTMLInputElement | null>(null)
-  const [file, setFile] = useState<File | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const onFiles = (files: FileList | null) => {
-    if (!files || files.length === 0) return
-    setFile(files[0])
-  }
+    if (!files || files.length === 0) return;
+    setFile(files[0]);
+  };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    onFiles(e.dataTransfer.files)
-  }
+    e.preventDefault();
+    onFiles(e.dataTransfer.files);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onFiles(e.target.files)
-  }
+    onFiles(e.target.files);
+  };
 
-  const label = useMemo(() => (file ? file.name : "Adjuntar cv"), [file])
+  const handleClear = () => {
+    setFile(null);
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+  };
 
   return (
     <div className="space-y-2">
@@ -67,42 +73,99 @@ function Dropzone({ name, error }: { name: string; error?: string }) {
         className="hidden"
         onChange={handleChange}
       />
-      <div
-        onClick={() => inputRef.current?.click()}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={handleDrop}
-        className="rounded-lg border border-dashed border-gray-300 h-28 flex items-center justify-center text-gray-500 cursor-pointer bg-white/40"
-        aria-label="Zona para soltar archivos"
-      >
-        <span className="text-sm select-none">{label}</span>
-      </div>
+      {!file ? (
+        <div
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={handleDrop}
+          className="rounded-lg border border-dashed border-gray-300 h-28 flex items-center justify-center text-gray-500 cursor-pointer bg-white/40 hover:bg-white/60 transition"
+          aria-label="Zona para soltar archivos"
+        >
+          <span className="text-sm select-none">Adjuntar cv</span>
+        </div>
+      ) : (
+        <div className="rounded-lg border border-solid border-gray-300 p-4 flex items-center justify-between bg-white">
+          <span className="text-sm text-gray-700 truncate">{file.name}</span>
+          <button
+            type="button"
+            onClick={handleClear}
+            className="ml-2 p-2 text-red-600 hover:bg-red-50 rounded transition cursor-pointer"
+            aria-label="Eliminar archivo"
+          >
+            <Trash2 size={18} />
+          </button>
+        </div>
+      )}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
     </div>
-  )
+  );
 }
 
 export default function ContactPage() {
-  const initialState: ActionState = { status: "idle" }
-  const [state, formAction] = useActionState(submitContact, initialState)
-  const [showBanner, setShowBanner] = useState(false)
-  const [ocupacion, setOcupacion] = useState<"estudiante" | "recibido" | "">("")
-  const [progresoCarrera, setProgresoCarrera] = useState("")
-  const [cursoADT, setCursoADT] = useState("")
+  const initialState: ActionState = { status: "idle" };
+  const [state, formAction] = useActionState(submitContact, initialState);
+  const [showBanner, setShowBanner] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [email, setEmail] = useState("");
+  const [disponibilidad, setDisponibilidad] = useState("");
+  const [ocupacion, setOcupacion] = useState<"estudiante" | "recibido" | "">(
+    "",
+  );
+  const [progresoCarrera, setProgresoCarrera] = useState("");
+  const [tituloRecibido, setTituloRecibido] = useState("");
+  const [cursoADT, setCursoADT] = useState("");
+  const [zona, setZona] = useState("");
+
+  const isFormValid = useMemo(() => {
+    const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const hasRequiredFields =
+      nombre.trim().length >= 2 &&
+      apellido.trim().length >= 2 &&
+      isEmailValid &&
+      disponibilidad.trim().length >= 2 &&
+      ocupacion !== "" &&
+      zona !== "" &&
+      cursoADT !== "";
+
+    if (!hasRequiredFields) return false;
+
+    if (ocupacion === "estudiante") {
+      return progresoCarrera.trim().length > 0;
+    }
+
+    if (ocupacion === "recibido") {
+      return tituloRecibido.trim().length > 0;
+    }
+
+    return true;
+  }, [
+    nombre,
+    apellido,
+    email,
+    disponibilidad,
+    ocupacion,
+    progresoCarrera,
+    tituloRecibido,
+    zona,
+    cursoADT,
+  ]);
 
   useEffect(() => {
     if (state.status !== "idle") {
-      const run = () => setShowBanner(true)
+      const run = () => setShowBanner(true);
       // View Transition where supported
       const anyDoc = document as unknown as {
-        startViewTransition?: (cb: () => void) => void
-      }
+        startViewTransition?: (cb: () => void) => void;
+      };
       if (anyDoc.startViewTransition) {
-        anyDoc.startViewTransition(run)
+        anyDoc.startViewTransition(run);
       } else {
-        run()
+        run();
       }
     }
-  }, [state.status])
+  }, [state.status]);
+
 
   return (
     <div className="min-h-screen flex flex-col max-md:py-24">
@@ -122,6 +185,8 @@ export default function ContactPage() {
                   id="nombre"
                   name="nombre"
                   type="text"
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
                   required
                   placeholder="Nombre..."
                   aria-invalid={Boolean(state.errors?.nombre)}
@@ -140,6 +205,8 @@ export default function ContactPage() {
                   id="apellido"
                   name="apellido"
                   type="text"
+                  value={apellido}
+                  onChange={(e) => setApellido(e.target.value)}
                   required
                   placeholder="Apellido..."
                   aria-invalid={Boolean(state.errors?.apellido)}
@@ -161,6 +228,8 @@ export default function ContactPage() {
                 id="email"
                 name="email"
                 type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="Correo electrónico..."
                 aria-invalid={Boolean(state.errors?.email)}
@@ -179,8 +248,9 @@ export default function ContactPage() {
               <Select
                 value={ocupacion}
                 onValueChange={(value) => {
-                  setOcupacion(value as "estudiante" | "recibido")
-                  setProgresoCarrera("")
+                  setOcupacion(value as "estudiante" | "recibido");
+                  setProgresoCarrera("");
+                  setTituloRecibido("");
                 }}
                 required
               >
@@ -255,6 +325,8 @@ export default function ContactPage() {
                   id="tituloRecibido"
                   name="tituloRecibido"
                   type="text"
+                  value={tituloRecibido}
+                  onChange={(e) => setTituloRecibido(e.target.value)}
                   required
                   placeholder="Ej. Licenciado en Psicología..."
                   aria-invalid={Boolean(state.errors?.tituloRecibido)}
@@ -303,6 +375,8 @@ export default function ContactPage() {
                   id="disponibilidad"
                   name="disponibilidad"
                   type="text"
+                  value={disponibilidad}
+                  onChange={(e) => setDisponibilidad(e.target.value)}
                   placeholder="Ej. Lun a Vie 14 a 18 hs"
                   required
                   aria-invalid={Boolean(state.errors?.disponibilidad)}
@@ -319,15 +393,22 @@ export default function ContactPage() {
                 <Label htmlFor="zona" className="text-gray-700 text-sm">
                   Zona de preferencia
                 </Label>
-                <Input
-                  id="zona"
-                  name="zona"
-                  type="text"
-                  placeholder="Ej. Palermo, CABA"
-                  required
-                  aria-invalid={Boolean(state.errors?.zona)}
-                  className="rounded-lg border-gray-300 focus:border-[#b695c0] focus:ring-[#b695c0]"
-                />
+                <input type="hidden" name="zona" value={zona} />
+                <Select value={zona} onValueChange={setZona} required>
+                  <SelectTrigger
+                    id="zona"
+                    className="w-full rounded-lg border-gray-300 focus:border-[#b695c0] focus:ring-[#b695c0]"
+                    aria-invalid={Boolean(state.errors?.zona)}
+                  >
+                    <SelectValue placeholder="Seleccione una zona..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="caba">CABA</SelectItem>
+                    <SelectItem value="gba-norte">GBA Norte</SelectItem>
+                    <SelectItem value="gba-sur">GBA Sur</SelectItem>
+                    <SelectItem value="gba-oeste">GBA Oeste</SelectItem>
+                  </SelectContent>
+                </Select>
                 {state.errors?.zona ? (
                   <p className="text-sm text-red-600">{state.errors.zona}</p>
                 ) : null}
@@ -336,7 +417,7 @@ export default function ContactPage() {
 
             <Dropzone name="cv" error={state.errors?.cv} />
 
-            <SubmitButton />
+            <SubmitButton isFormValid={isFormValid} />
           </form>
 
           {showBanner && state.status !== "idle" ? (
@@ -354,5 +435,5 @@ export default function ContactPage() {
         </div>
       </main>
     </div>
-  )
+  );
 }

@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
+import Link from "next/link";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet"
-import { MapPin, Menu } from "lucide-react"
-import { useState } from "react"
-import { MailboxIcon, PhoneCallIcon } from "@phosphor-icons/react"
+} from "@/components/ui/sheet";
+import { MapPin, Menu } from "lucide-react";
+import { useState } from "react";
+import { MailboxIcon, PhoneCallIcon } from "@phosphor-icons/react";
 
 export function Navbar() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   const navLinks = [
     { href: "/", label: "Inicio" },
@@ -23,7 +23,7 @@ export function Navbar() {
     { href: "/integracion-escolar", label: "Integración Escolar" },
     { href: "/#space", label: "Nuestro Espacio" },
     { href: "/#services", label: "Nuestros Servicios" },
-  ]
+  ];
 
   return (
     <nav className="bg-[#B695C0] px-6 py-3 fixed top-0 left-0 right-0 z-50">
@@ -55,13 +55,13 @@ export function Navbar() {
         {/* Desktop Contact Button */}
         <div className="items-center gap-4 w-1/4 justify-end hidden md:flex">
           <Link href="/contact">
-            <Button className="h-10 bg-[#E8D8C1] text-[#484138] hover:bg-[#E8D8C1]/90 rounded-lg text-sm px-4 font-medium gap-3">
+            <Button className="h-10 bg-[#E8D8C1] text-[#484138] hover:bg-[#E8D8C1]/90 rounded-lg text-sm px-4 font-medium gap-3 cursor-pointer">
               Profesionales
             </Button>
           </Link>
 
           <Link href="/contact">
-            <Button className="h-10 rounded-lg bg-[#4dc247] text-sm px-8 text-white hover:bg-[#4dc247]/90">
+            <Button className="h-10 rounded-lg bg-[#4dc247] text-sm px-8 text-white hover:bg-[#4dc247]/90 cursor-pointer">
               Hablemos
               <svg
                 className="size-5"
@@ -182,5 +182,5 @@ export function Navbar() {
         </Sheet>
       </div>
     </nav>
-  )
+  );
 }
