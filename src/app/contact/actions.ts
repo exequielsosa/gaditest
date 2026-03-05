@@ -11,7 +11,9 @@ const schema = z
     apellido: z.string().min(2, "Ingrese su apellido"),
     email: z.string().email("Correo inválido"),
     disponibilidad: z.string().min(2, "Ingrese disponibilidad"),
-    zona: z.string().min(2, "Ingrese zona de preferencia"),
+    zona: z.enum(["caba", "gba-norte", "gba-sur", "gba-oeste"], {
+      message: "Seleccione una zona",
+    }),
     ocupacion: z.enum(["estudiante", "recibido"], {
       message: "Seleccione su ocupación actual",
     }),
